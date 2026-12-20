@@ -11,6 +11,8 @@ Manifests for [obsidian-mcp](https://github.com/VWongDev/obsidian-mcp).
 
 [`base/kustomization.yaml`](base/kustomization.yaml) sets `ISSUER_URL`, `ALLOWED_SUBJECTS` and `VAULT_NAME`. Overlays set `PUBLIC_URL` and `AUDIENCE`.
 
+On k3s, Cloudflare Access authenticates users before requests reach the cluster, so the overlay switches the server to Access's assertion. [`overlays/k3s-prod/access.yaml`](overlays/k3s-prod/access.yaml) syncs `ISSUER_URL` and `AUDIENCE` from the `cloudflare-access` key kube publishes, and `ALLOWED_EMAILS` from the `obsidian-mcp-access` key, such as `{"ALLOWED_EMAILS": "user@example.com"}`.
+
 ```sh
 aws secretsmanager create-secret --name obsidian-mcp-sync --secret-string file://sync.json
 gcloud secrets create obsidian-mcp-sync --data-file sync.json

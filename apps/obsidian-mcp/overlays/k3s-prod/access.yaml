@@ -1,0 +1,18 @@
+# Emails allowed through Cloudflare Access, kept out of this public repository: ALLOWED_EMAILS.
+# Kube publishes the Access assertion's ISSUER_URL and AUDIENCE in its cloudflare-access key
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: access
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: secrets
+  target:
+    name: access
+  dataFrom:
+    - extract:
+        key: obsidian-mcp-access
+    - extract:
+        key: cloudflare-access

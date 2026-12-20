@@ -5,6 +5,7 @@ namespace: obsidian-mcp
 
 resources:
   - ../../providers/k3s
+  - access.yaml
 
 patches:
   - target:
@@ -15,13 +16,24 @@ patches:
         path: /spec/hostnames
         value:
           - obsidian.vwong.dev
+  # Cloudflare Access authenticates users, so the server reads their identity from its assertion; the secret comes
+  # after the config map, so its ISSUER_URL replaces Auth0's
+  - target:
+      kind: Deployment
+      name: obsidian-mcp
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/envFrom/-
+        value:
+          secretRef:
+            name: access
 
 configMapGenerator:
   - name: mcp
     behavior: merge
     literals:
       - PUBLIC_URL=https://obsidian.vwong.dev
-      - AUDIENCE=https://obsidian.vwong.dev
+      - TOKEN_SOURCE=cloudflare-access
 
 images:
   - name: obsidian-mcp/mcp
