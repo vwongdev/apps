@@ -16,4 +16,4 @@ aws secretsmanager create-secret --name obsidian-mcp-sync --secret-string file:/
 gcloud secrets create obsidian-mcp-sync --data-file sync.json
 ```
 
-On k3d, use kube's [secret store example](https://github.com/VWongDev/kube/blob/main/providers/k3d/secret-store.example.yaml).
+On k3d and k3s, add the key to kube's secret store, starting from its [k3d](https://github.com/VWongDev/kube/blob/main/providers/k3d/secret-store.example.yaml) or [k3s](https://github.com/VWongDev/kube/blob/main/providers/k3s/secret-store.example.yaml) example.

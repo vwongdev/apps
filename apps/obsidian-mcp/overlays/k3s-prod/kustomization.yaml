@@ -1,0 +1,32 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: obsidian-mcp
+
+resources:
+  - ../../providers/k3s
+
+patches:
+  - target:
+      kind: HTTPRoute
+      name: obsidian-mcp
+    patch: |-
+      - op: add
+        path: /spec/hostnames
+        value:
+          - obsidian.vwong.dev
+
+configMapGenerator:
+  - name: mcp
+    behavior: merge
+    literals:
+      - PUBLIC_URL=https://obsidian.vwong.dev
+      - AUDIENCE=https://obsidian.vwong.dev
+
+images:
+  - name: obsidian-mcp/mcp
+    newName: ghcr.io/vwongdev/obsidian-mcp/mcp
+    newTag: 37dbebdd2617774e1a67a282733f4bd538a66a81
+  - name: obsidian-mcp/sync
+    newName: ghcr.io/vwongdev/obsidian-mcp/sync
+    newTag: 37dbebdd2617774e1a67a282733f4bd538a66a81

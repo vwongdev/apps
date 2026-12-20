@@ -1,0 +1,26 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+
+patches:
+  # Cloudflare terminates TLS, so the k3s Gateway only has an HTTP listener.
+  - target:
+      kind: HTTPRoute
+      name: obsidian-mcp
+    patch: |-
+      - op: replace
+        path: /spec/parentRefs/0/sectionName
+        value: http
+  # Envoy proxies run in the Envoy Gateway namespace.
+  - target:
+      kind: NetworkPolicy
+      name: obsidian-mcp
+    patch: |-
+      - op: add
+        path: /spec/ingress/0/from
+        value:
+          - namespaceSelector:
+              matchLabels:
+                kubernetes.io/metadata.name: envoy-gateway-system
