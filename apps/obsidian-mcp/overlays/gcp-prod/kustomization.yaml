@@ -26,7 +26,7 @@ configMapGenerator:
 images:
   - name: obsidian-mcp/mcp
     newName: us-west4-docker.pkg.dev/vwongdev-kube/kube/obsidian-mcp/mcp
-    newTag: 37dbebdd2617774e1a67a282733f4bd538a66a81
+    newTag: 90b7cdfed5269a1ec3a70d0f777760e1417c2ec5
   - name: obsidian-mcp/sync
     newName: us-west4-docker.pkg.dev/vwongdev-kube/kube/obsidian-mcp/sync
-    newTag: 37dbebdd2617774e1a67a282733f4bd538a66a81
+    newTag: 90b7cdfed5269a1ec3a70d0f777760e1417c2ec5
