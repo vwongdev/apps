@@ -1,0 +1,19 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: bookorbit-db
+spec:
+  instances: 1
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-standard-trixie
+  bootstrap:
+    initdb:
+      database: bookorbit
+      owner: bookorbit
+      # The app's own user cannot create the vector extension.
+      postInitApplicationSQL:
+        - CREATE EXTENSION IF NOT EXISTS "uuid-ossp"
+        - CREATE EXTENSION IF NOT EXISTS pg_trgm
+        - CREATE EXTENSION IF NOT EXISTS unaccent
+        - CREATE EXTENSION IF NOT EXISTS vector
+  storage:
+    size: 5Gi

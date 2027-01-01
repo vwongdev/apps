@@ -1,0 +1,43 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+
+patches:
+  # Cloudflare terminates TLS, so the k3s Gateway only has an HTTP listener.
+  - target:
+      kind: HTTPRoute
+      name: bookorbit
+    patch: |-
+      - op: replace
+        path: /spec/parentRefs/0/sectionName
+        value: http
+  # Reader apps cannot complete the Cloudflare Access login, so they connect to the node over the tailnet.
+  # The Local policy keeps client addresses, which the network policy needs to refuse other networks.
+  - target:
+      kind: Service
+      name: bookorbit
+    patch: |-
+      - op: replace
+        path: /spec/type
+        value: NodePort
+      - op: add
+        path: /spec/externalTrafficPolicy
+        value: Local
+      - op: add
+        path: /spec/ports/0/nodePort
+        value: 30300
+  # Envoy proxies run in the Envoy Gateway namespace; 100.64.0.0/10 is the tailnet.
+  - target:
+      kind: NetworkPolicy
+      name: bookorbit
+    patch: |-
+      - op: add
+        path: /spec/ingress/0/from
+        value:
+          - namespaceSelector:
+              matchLabels:
+                kubernetes.io/metadata.name: envoy-gateway-system
+          - ipBlock:
+              cidr: 100.64.0.0/10

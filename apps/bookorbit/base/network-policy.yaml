@@ -1,0 +1,32 @@
+# Providers restrict ingress sources to their load balancer.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: bookorbit
+spec:
+  podSelector:
+    matchLabels:
+      app: bookorbit
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - ports:
+        - protocol: TCP
+          port: 3000
+  egress:
+    - ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - ports:
+        - protocol: TCP
+          port: 443
+    - to:
+        - podSelector:
+            matchLabels:
+              cnpg.io/cluster: bookorbit-db
+      ports:
+        - protocol: TCP
+          port: 5432
