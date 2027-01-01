@@ -3,6 +3,7 @@ kind: Kustomization
 
 resources:
   - ../../base
+  - backup.yaml
 
 patches:
   # Cloudflare terminates TLS, so the k3s Gateway only has an HTTP listener.
@@ -41,3 +42,15 @@ patches:
                 kubernetes.io/metadata.name: envoy-gateway-system
           - ipBlock:
               cidr: 100.64.0.0/10
+  # K8up runs this in the database Pod and stores its output with each backup.
+  - target:
+      kind: Cluster
+      name: bookorbit-db
+    patch: |-
+      - op: add
+        path: /spec/inheritedMetadata
+        value:
+          annotations:
+            k8up.io/backupcommand: pg_dump --clean --if-exists --username=postgres bookorbit
+            k8up.io/backupcommand-container: postgres
+            k8up.io/file-extension: .sql

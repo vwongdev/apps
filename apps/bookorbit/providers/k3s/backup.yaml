@@ -1,0 +1,44 @@
+# K8up in the kube repository supplies the bucket, its credentials and the encryption password.
+apiVersion: k8up.io/v1
+kind: Schedule
+metadata:
+  name: backup
+spec:
+  podConfigRef:
+    name: backup
+  backup:
+    schedule: "@daily-random"
+    # A copy of the running database's files may not restore, so its volume is skipped and the Pod is dumped instead.
+    labelSelectors:
+      - matchExpressions:
+          - key: cnpg.io/pvcRole
+            operator: DoesNotExist
+  prune:
+    schedule: "@weekly-random"
+    retention:
+      keepDaily: 7
+      keepWeekly: 4
+      keepMonthly: 6
+---
+# Meets the namespace's restricted Pod security level, running as the app's user, which owns the files.
+apiVersion: k8up.io/v1
+kind: PodConfig
+metadata:
+  name: backup
+spec:
+  template:
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: backup
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
