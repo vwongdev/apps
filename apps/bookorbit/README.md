@@ -19,4 +19,10 @@ kubectl get secret bookorbit -n bookorbit -o jsonpath='{.data.SETUP_BOOTSTRAP_TO
 Create a library from a folder under `/books`.
 
 ## Storage
-The `books` and `data` volumes and the `bookorbit-db` database hold the only copy of the library. Removing the app from this repository deletes them.
+The `books` and `data` volumes and the `bookorbit-db` database hold the library. Removing the app from this repository deletes them.
+
+## Backups
+[K8up](https://k8up.io) backs up both volumes and a dump of the database to Cloudflare R2 each day, keeping 7 daily, 4 weekly and 6 monthly backups. List them with:
+```sh
+kubectl get snapshots -n bookorbit
+```
